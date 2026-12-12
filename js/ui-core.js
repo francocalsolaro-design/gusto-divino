@@ -112,6 +112,7 @@
           if (q.anno) App.setAnno(Number(q.anno));
           const html = await r.fn(m, q);
           main.innerHTML = html;
+          if (App.ro()) App.applyRo(main);
           document.getElementById('tabs').innerHTML = tabbar(r.tab);
           if (App.after) { const a = App.after; App.after = null; a(main); }
         } catch (e) {
@@ -144,10 +145,45 @@
     const fn = App.actions[el.dataset.input]; if (fn) fn(el, ev);
   });
 
+  // ---------- sola consultazione: i dati si aggiornano dal file LibreOffice ----------
+  App.ro = () => !!(App.db && App.db.settings && App.db.settings.soloConsultazione);
+  const RO_OK = ['regDate', 'vendDate', 'scSearch', 'refreshOds', 'importOdsFirst', 'restoreJsonFirst', 'startEmpty', 'exportJson', 'exportXlsx', 'restoreJson', 'reimportOds', 'restoreSnap', 'calcField', 'toggleRo'];
+  App.applyRo = function (main) {
+    main.querySelectorAll('.edit-only').forEach((el) => el.remove());
+    main.querySelectorAll('[data-change],[data-action]').forEach((el) => {
+      const a = el.dataset.change || el.dataset.action;
+      if (RO_OK.includes(a)) return;
+      if (el.matches('input,select,textarea')) { el.disabled = true; if (!el.value) el.placeholder = ''; }
+      else el.remove();
+    });
+  };
+  App.fileInfo = function () {
+    const m = App.db.meta || {};
+    if (!m.importatoIl) return '';
+    const t = new Date(m.importatoIl);
+    return `Dati da ${App.esc(m.importatoDa || 'file .ods')} · aggiornati il ${t.toLocaleDateString('it-IT')} alle ${t.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
+  };
+  App.refreshButton = (label) => `<label class="btn" for="refreshods">${App.esc(label || 'Aggiorna dal file')}</label><input id="refreshods" type="file" accept=".ods,application/vnd.oasis.opendocument.spreadsheet" hidden data-change="refreshOds">`;
+  App.actions.refreshOds = async function (el) {
+    const file = el.files[0]; if (!file) return;
+    if (!App.ro() && !confirm('Aggiornare dal file "' + file.name + '"? Quello che hai scritto nell\'app e non è nel file verrà sostituito.')) { el.value = ''; return; }
+    App.toast('Aggiornamento in corso…', 10000);
+    try {
+      const { db, report } = GDOds.importGusto(await GDOds.readOdsFile(await file.arrayBuffer()));
+      db.settings.soloConsultazione = App.db && App.db.settings ? App.db.settings.soloConsultazione !== false : true;
+      db.meta = { importatoDa: file.name, importatoIl: new Date().toISOString(), reportImport: report };
+      App.db = db; App.engine = null; await App.flush();
+      App.toast(report.avvisi.length ? 'Aggiornato, con ' + report.avvisi.length + ' avvisi (vedi Backup e file)' : 'Dati aggiornati dal file', 3000);
+      App.render();
+    } catch (e) { App.toast('Aggiornamento non riuscito: ' + e.message, 6000); }
+    el.value = '';
+  };
+
   App.start = async function () {
     let db = null;
     try { db = await GDStore.load(); } catch (e) { console.error(e); }
     App.db = db || null;
+    if (App.db && App.db.settings && App.db.settings.soloConsultazione === undefined) { App.db.settings.soloConsultazione = true; GDStore.save(App.db); }
     if (!App.db) { location.hash = '#/benvenuto'; }
     else if ((location.hash || '#/') === '#/benvenuto') location.hash = '#/';
     GDStore.persist();

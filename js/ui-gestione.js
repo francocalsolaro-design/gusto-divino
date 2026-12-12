@@ -25,7 +25,7 @@
   // ---------- Magazzino ----------
   A.route(/^#\/magazzino$/, 'gestione', (m, q) => {
     const mag = EN.ALL_MAGS.includes(q.mag) ? q.mag : 'PET', E = A.E(), M = E.magazzino(mag);
-    return `<a class="back" href="#/gestione">‹ Gestione</a>${ui.hdr('Gestione', 'Magazzino', `<a class="round" href="#/prodotto/nuovo?mag=${encodeURIComponent(mag)}" aria-label="Nuovo prodotto" style="background:var(--wine);color:#fff;border:0">+</a>`)}
+    return `<a class="back" href="#/gestione">‹ Gestione</a>${ui.hdr('Gestione', 'Magazzino', `<a class="round edit-only" href="#/prodotto/nuovo?mag=${encodeURIComponent(mag)}" aria-label="Nuovo prodotto" style="background:var(--wine);color:#fff;border:0">+</a>`)}
       <div class="chips">${EN.ALL_MAGS.map((mg) => `<a class="chip ${mg === mag ? 'on' : ''}" href="#/magazzino?mag=${encodeURIComponent(mg)}">${esc(mg)}</a>`).join('')}</div>
       <div class="card">${ui.row('Prodotti', f.int(M.rows.length))}${ui.row('Giacenza totale', f.int(M.tot.G))}${ui.row('Valore giacenza (acquisto + IVA)', f.eur(M.tot.Q))}
         ${ui.row('IVA · Ricarico · Soglia', f.pct(M.settings.iva) + ' · ' + f.pct(M.settings.ricarico) + ' · ' + f.pct(M.settings.soglia))}</div>
@@ -102,7 +102,7 @@
   A.route(/^#\/carichi$/, 'gestione', (m, q) => {
     const mag = EN.ALL_MAGS.includes(q.mag) ? q.mag : '';
     const list = A.db.carichi.filter((c) => !mag || c.mag === mag).slice().sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-    return `<a class="back" href="#/gestione">‹ Gestione</a>${ui.hdr('Gestione', 'Carichi', `<a class="round" href="#/carico/nuovo?mag=${encodeURIComponent(mag || 'PET')}" aria-label="Nuovo carico" style="background:var(--wine);color:#fff;border:0">+</a>`)}
+    return `<a class="back" href="#/gestione">‹ Gestione</a>${ui.hdr('Gestione', 'Carichi', `<a class="round edit-only" href="#/carico/nuovo?mag=${encodeURIComponent(mag || 'PET')}" aria-label="Nuovo carico" style="background:var(--wine);color:#fff;border:0">+</a>`)}
       <div class="chips"><a class="chip ${!mag ? 'on' : ''}" href="#/carichi">Tutti</a>${EN.ALL_MAGS.map((mg) => `<a class="chip ${mg === mag ? 'on' : ''}" href="#/carichi?mag=${encodeURIComponent(mg)}">${esc(mg)}</a>`).join('')}</div>
       <div class="list">${list.length ? list.map((c) => {
         const pz = Object.values(c.righe).reduce((s, x) => s + (Number(x) || 0), 0);
@@ -145,7 +145,7 @@
   const ST = { pagato: 'pagato', scaduto: 'scaduto', inscadenza: 'inscadenza' };
   A.route(/^#\/costi$/, 'gestione', () => {
     const Y = A.anno(), K = A.E().costiAnno(Y);
-    return `<a class="back" href="#/gestione">‹ Gestione</a>${ui.hdr('Gestione', 'Costi ' + Y, `<a class="round" href="#/costo/nuovo" aria-label="Nuova voce di costo" style="background:var(--wine);color:#fff;border:0">+</a>`)}
+    return `<a class="back" href="#/gestione">‹ Gestione</a>${ui.hdr('Gestione', 'Costi ' + Y, `<a class="round edit-only" href="#/costo/nuovo" aria-label="Nuova voce di costo" style="background:var(--wine);color:#fff;border:0">+</a>`)}
       ${ui.yearChips('#/costi', Y)}
       <div class="grid2"><div class="kpi"><span class="l">Totale anno</span><span class="v">${f.eur(K.A5)}</span><span class="d muted">${f.eur(K.U5)} al mese</span></div>
         <div class="kpi"><span class="l">Da pagare</span><span class="v">${f.eur(K.I5)}</span><span class="d ${K.M5 > 0 ? 'down' : 'muted'}">${f.eur(K.M5)} scaduti</span></div></div>
@@ -223,7 +223,7 @@
     const righe = F.righe.filter((x) => (filtro === 'tutte') || (filtro === 'aperte' ? (x.stato && x.stato !== 'Pagato') : x.stato === 'Pagato'))
       .sort((a, b) => (filtro === 'aperte' ? (a.scadenza || '9999').localeCompare(b.scadenza || '9999') : (b.data || '').localeCompare(a.data || '')));
     const cls = (s) => (s === 'SCADUTA' ? 'flag-red' : (s === 'In scadenza' ? 'flag-orange' : (s === 'Pagato' ? 'up' : 'muted')));
-    return `<a class="back" href="#/gestione">‹ Gestione</a>${ui.hdr('Gestione', 'Fatture', `<a class="round" href="#/fattura/nuova" aria-label="Nuova fattura" style="background:var(--wine);color:#fff;border:0">+</a>`)}
+    return `<a class="back" href="#/gestione">‹ Gestione</a>${ui.hdr('Gestione', 'Fatture', `<a class="round edit-only" href="#/fattura/nuova" aria-label="Nuova fattura" style="background:var(--wine);color:#fff;border:0">+</a>`)}
       <div class="grid2"><div class="kpi"><span class="l">Da pagare</span><span class="v">${f.eur(F.E5)}</span><span class="d ${F.G5 > 0 ? 'down' : 'muted'}">${f.eur(F.G5)} scaduti</span></div>
         <div class="kpi"><span class="l">Pagato</span><span class="v">${f.eur(F.C5)}</span><span class="d muted">${f.int(F.I5)} documenti</span></div></div>
       <div class="seg"><a class="${filtro === 'aperte' ? 'on' : ''}" href="#/fatture?f=aperte">Da pagare</a><a class="${filtro === 'pagate' ? 'on' : ''}" href="#/fatture?f=pagate">Pagate</a><a class="${filtro === 'tutte' ? 'on' : ''}" href="#/fatture?f=tutte">Tutte</a></div>
@@ -299,6 +299,9 @@
     const s = A.db.settings, pet = A.db.products.filter((p) => p.mag === 'PET' && p.nome);
     const pc = (v) => (EN.isNum(v) ? String(Math.round(v * 10000) / 100).replace('.', ',') : '');
     return `<a class="back" href="#/gestione">‹ Gestione</a>${ui.hdr('Gestione', 'Impostazioni')}
+      <div class="card"><h2>Modo d'uso</h2>
+        <label class="row" style="cursor:pointer"><span>Sola consultazione (i dati si scrivono in LibreOffice)</span><input type="checkbox" ${A.ro() ? 'checked' : ''} data-change="toggleRo" style="width:24px;height:24px"></label>
+        <p class="note">Con la sola consultazione l'app mostra numeri e grafici e si aggiorna con Home › Aggiorna dal file. Se la disattivi puoi scrivere anche qui, ma il prossimo aggiornamento dal file sostituisce quello che hai scritto nell'app.</p></div>
       <div class="card"><h2>Spesa di gestione</h2>
         ${field('Euro al giorno sottratti al guadagno (Registro R5)', `<input inputmode="decimal" value="${f.inNum(s.spesaGestione)}" data-change="setSpesa">`)}
         <p class="note">Come nel file: cifra fissa, tolta solo nei giorni con dati. I costi della sezione Costi oggi valgono circa ${f.eur(A.E().costiAnno(A.anno()).Q5)} al giorno.</p></div>
@@ -315,6 +318,7 @@
         ${(s.reportBlocchi || []).map((b, bi) => `<div class="stack" style="margin-bottom:12px">${field('Titolo blocco ' + (bi + 1), `<input value="${esc(b.titolo)}" data-b="${bi}" data-change="setRepTit">`)}
           ${b.refs.concat(['']).map((n, ri) => `<select data-b="${bi}" data-r="${ri}" data-change="setRepRef" aria-label="Referenza ${ri + 1}"><option value="">${ri < b.refs.length ? '— togli —' : '+ aggiungi referenza'}</option>${pet.map((p) => `<option ${p.nome === n ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}${n && !pet.some((p) => p.nome === n) ? `<option selected>${esc(n)}</option>` : ''}</select>`).join('')}</div>`).join('')}</div>`;
   });
+  A.actions.toggleRo = (el) => { A.db.settings.soloConsultazione = el.checked; A.commit(el.checked ? 'Sola consultazione attiva' : 'Modifica attiva'); A.render(); };
   A.actions.setSpesa = (el) => { const v = num(el.value); if (v === null) { A.toast('Numero non valido', 2000); return; } A.db.settings.spesaGestione = v; A.commit(); A.render(); };
   A.actions.setMag = (el) => { const v = num(el.value); if (v === null) { A.toast('Numero non valido', 2000); return; } A.db.settings.magazzini[el.dataset.mag][el.dataset.k] = v / 100; A.commit(); A.render(); };
   A.actions.setFornitori = (el) => { A.db.settings.fornitori = el.value.split('\n').map((x) => x.trim()).filter(Boolean); A.commit(); A.render(); };
@@ -340,7 +344,7 @@
       <button class="btn" data-action="exportJson">Esporta backup completo (.json)</button>
       <button class="btn sec" data-action="exportXlsx">Esporta in Excel (.xlsx)</button>
       <label class="btn sec" for="rjson">Ripristina da un backup (.json)</label><input id="rjson" type="file" accept=".json,application/json" hidden data-change="restoreJson">
-      <label class="btn sec" for="rods">Importa di nuovo il file .ods (sostituisce i dati)</label><input id="rods" type="file" accept=".ods" hidden data-change="reimportOds">
+      <label class="btn sec" for="rods">Aggiorna dal file .ods (sostituisce i dati)</label><input id="rods" type="file" accept=".ods" hidden data-change="reimportOds">
       <div class="card"><h2>Copie automatiche</h2><p class="note">Una copia al giorno, ultime 30, salvate sul telefono.</p>
         ${snaps.length ? snaps.map((k) => `<div class="row"><span>${esc(d.short(k))}</span><button class="btn small sec" style="width:auto" data-action="restoreSnap" data-k="${k}">Ripristina</button></div>`).join('') : '<p class="note">Nessuna copia ancora.</p>'}</div>
       <button class="btn danger small" data-action="wipeAll">Cancella tutti i dati dall'app</button>`;
@@ -358,11 +362,12 @@
   };
   A.actions.reimportOds = async (el) => {
     const file = el.files[0]; if (!file) return;
-    if (!confirm('Importare "' + file.name + '" sostituendo TUTTI i dati dell\'app? Prima viene scaricata una copia dei dati attuali.')) return;
+    if (!A.ro()) { if (!confirm('Importare "' + file.name + '" sostituendo TUTTI i dati dell\'app? Prima viene scaricata una copia dei dati attuali.')) return; }
     try {
-      await A.actions.exportJson();
+      if (!A.ro()) await A.actions.exportJson();
       const { db, report } = GDOds.importGusto(await GDOds.readOdsFile(await file.arrayBuffer()));
       db.meta = { importatoDa: file.name, importatoIl: new Date().toISOString(), reportImport: report };
+      db.settings.soloConsultazione = A.ro();
       await replaceDb(db, 'File importato'); A.go('#/backup?import=1');
     } catch (e) { A.toast('Importazione non riuscita: ' + e.message, 6000); }
   };

@@ -23,6 +23,7 @@
       const sheets = await GDOds.readOdsFile(await file.arrayBuffer());
       const { db, report } = GDOds.importGusto(sheets);
       db.meta = { importatoDa: file.name, importatoIl: new Date().toISOString(), reportImport: report };
+      db.settings.soloConsultazione = true;
       A.db = db; A.engine = null; await A.flush();
       A.toast('File importato', 2000); A.go('#/backup?import=1');
     } catch (e) { A.toast('Importazione non riuscita: ' + e.message, 6000); }
@@ -59,7 +60,8 @@
     if (neg) alerts.push(`<a class="alert red" href="#/magazzino"><span class="dot" style="background:var(--red)"></span><span style="flex:1">${neg} prodotti con giacenza negativa: controlla i dati</span>›</a>`);
     const cmpW = (sD && sP) ? { up: sD >= sP, testo: (sD >= sP ? '▲ +' : '▼ -') + Math.abs(Math.round((sD - sP) / Math.abs(sP) * 100)) + '% sulla settimana prima' } : null;
     return `
-      ${ui.hdr('Gusto Divino · Alessano', d.long(today).replace(/^\w/, (c) => c.toUpperCase()), `<a class="round" href="#/registro/${today}" aria-label="Registra la giornata" style="background:var(--wine);color:#fff;border:0">+</a>`)}
+      ${ui.hdr('Gusto Divino · Alessano', d.long(today).replace(/^\w/, (c) => c.toUpperCase()), A.ro() ? '' : `<a class="round" href="#/registro/${today}" aria-label="Registra la giornata" style="background:var(--wine);color:#fff;border:0">+</a>`)}
+      ${A.ro() || A.db.meta && A.db.meta.importatoIl ? `<div class="card stack" style="padding:12px 14px"><span class="note" style="margin:0">${A.fileInfo() || 'Dati inseriti nell\'app'}</span>${A.refreshButton()}</div>` : ''}
       <a class="hero" href="#/registro/${today}" style="text-decoration:none">
         <div style="display:flex;justify-content:space-between"><span class="lbl">Totale di oggi</span><span class="lbl">${r.L ? f.int(r.L) + ' scontrini' : (registrata ? '' : 'da registrare')}</span></div>
         <span class="big">${f.eur(r.D)}</span>
@@ -140,13 +142,14 @@
           <input type="date" value="${date}" aria-label="Scegli la data" data-change="regDate"></div>
         <a class="round" href="#/registro/${d.add(date, 1)}" aria-label="Giorno successivo">›</a>
       </div>
-      <label class="field main"><span>CHIUSURA</span><input inputmode="decimal" enterkeyhint="next" value="${f.inEur(g.chiusura)}" placeholder="0,00" data-date="${date}" data-k="chiusura" data-change="regField"><small>Totale degli scontrini · da scrivere</small></label>
+      <label class="field main"><span>CHIUSURA</span><input inputmode="decimal" enterkeyhint="next" value="${f.inEur(g.chiusura)}" placeholder="0,00" data-date="${date}" data-k="chiusura" data-change="regField"><small>Totale degli scontrini${A.ro() ? '' : ' · da scrivere'}</small></label>
       <div class="grid2">
         <label class="field"><span>Sconti del giorno €</span><input inputmode="decimal" value="${f.inEur(g.sconti)}" placeholder="0,00" data-date="${date}" data-k="sconti" data-change="regField"></label>
         <label class="field"><span>NR scontrini</span><input inputmode="numeric" value="${g.scontrini ?? ''}" placeholder="0" data-date="${date}" data-k="scontrini" data-change="regField"></label>
       </div>
-      <a class="li card" href="#/scarico/${date}" style="padding:12px 14px;border:1.5px solid var(--wine)">
-        <span class="main"><span class="t" style="color:var(--wine)">Bottiglie vendute e omaggi</span><span class="s">${f.int(nV)} vendute · ${f.int(nO)} omaggi</span></span><span class="chev" style="color:var(--wine)">›</span></a>
+      ${A.ro() ? '<p class="note">Sola consultazione: la giornata si compila in LibreOffice, poi Home › Aggiorna dal file.</p>' : ''}
+      <a class="li card" href="${A.ro() ? '#/statistiche/vendite/' + date : '#/scarico/' + date}" style="padding:12px 14px;border:1.5px solid var(--wine)">
+        <span class="main"><span class="t" style="color:var(--wine)">${A.ro() ? 'Bottiglie vendute (dettaglio)' : 'Bottiglie vendute e omaggi'}</span><span class="s">${f.int(nV)} vendute · ${f.int(nO)} omaggi</span></span><span class="chev" style="color:var(--wine)">›</span></a>
       <div class="card calc">
         <div class="row"><span style="font-weight:700;letter-spacing:.06em;font-size:13px">TOTALE · calcolato</span><b class="serif" style="font-size:28px;color:var(--wine)">${f.eur(r.D)}</b></div>
         <div class="row"><span style="font-weight:700;letter-spacing:.06em;font-size:13px">EXTRA · TOTALE − CHIUSURA</span><b style="font-size:21px">${f.eur(r.C)}</b></div>
