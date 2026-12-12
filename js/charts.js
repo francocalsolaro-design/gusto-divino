@@ -1,7 +1,7 @@
 /* Grafici SVG leggeri, senza librerie esterne. */
 (function (root) {
   'use strict';
-  const PAL = ['#6B1E2E', '#C08A3E', '#3E6B8A', '#7A9A4A', '#8A5A9A', '#B8644A', '#4A8A7A', '#9A7A3A', '#5A5A8A', '#A84A6A', '#6A8A3A', '#3A6A9A', '#8A3A3A'];
+  const PAL = ['#C21C4D', '#212121', '#8E8E8E', '#3E6B8A', '#7A9A4A', '#8A5A9A', '#B8644A', '#4A8A7A', '#9A7A3A', '#5A5A8A', '#A84A6A', '#6A8A3A', '#3A6A9A', '#8A3A3A'];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmtK = (v) => { const a = Math.abs(v); if (a >= 1e6) return (v / 1e6).toFixed(1).replace('.', ',') + ' M'; if (a >= 1e4) return Math.round(v / 1e3) + 'k'; if (a >= 1e3) return (v / 1e3).toFixed(1).replace('.', ',') + 'k'; return Math.round(v * 10) / 10 + ''; };
   function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
@@ -21,7 +21,7 @@
     const y = (v) => padT + (H - padT - padB) * (1 - (v - lo) / (max - lo));
     const gw = (W - padL) / labels.length, bw = Math.max(2, (gw - 4) / series.length);
     let g = '';
-    for (const t of [lo, (lo + max) / 2, max]) g += `<line x1="${padL}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#E8DFD2"/><text x="${padL - 4}" y="${y(t) + 3}" text-anchor="end" class="ax">${fmtK(t)}</text>`;
+    for (const t of [lo, (lo + max) / 2, max]) g += `<line x1="${padL}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#E4E4E2"/><text x="${padL - 4}" y="${y(t) + 3}" text-anchor="end" class="ax">${fmtK(t)}</text>`;
     labels.forEach((lab, i) => {
       series.forEach((s, j) => {
         const v = typeof s.values[i] === 'number' && isFinite(s.values[i]) ? s.values[i] : 0;
@@ -41,7 +41,7 @@
     const y = (v) => padT + (H - padT - padB) * (1 - v / max);
     const x = (i) => padL + 6 + i * ((W - padL - 12) / Math.max(1, labels.length - 1));
     let g = '';
-    for (const t of [0, max / 2, max]) g += `<line x1="${padL}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#E8DFD2"/><text x="${padL - 4}" y="${y(t) + 3}" text-anchor="end" class="ax">${fmtK(t)}</text>`;
+    for (const t of [0, max / 2, max]) g += `<line x1="${padL}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#E4E4E2"/><text x="${padL - 4}" y="${y(t) + 3}" text-anchor="end" class="ax">${fmtK(t)}</text>`;
     labels.forEach((lab, i) => { g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" class="ax">${esc(lab)}</text>`; });
     series.forEach((s, j) => {
       const c = s.color || PAL[j % PAL.length];

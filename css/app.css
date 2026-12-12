@@ -1,6 +1,6 @@
 :root{
-  --bg:#FAF6EF;--card:#FFFFFF;--wine:#6B1E2E;--wine-d:#4A1420;--gold:#85622C;--ink:#2A2522;--mute:#6B625B;
-  --line:#E8DFD2;--calc:#F2ECE3;--green:#2F6B3F;--red:#A12A2A;--orange:#9A5B12;--violet:#6B3A7A;
+  --bg:#F5F5F4;--card:#FFFFFF;--wine:#C21C4D;--wine-d:#8E1238;--gold:#6B6B6B;--ink:#212121;--mute:#6B6B6B;
+  --line:#E4E4E2;--calc:#F0F0EE;--green:#2F6B3F;--red:#A12A2A;--orange:#9A5B12;--violet:#6B3A7A;
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -12,13 +12,15 @@ h1,h2,h3{margin:0}
 main{padding:14px 16px calc(100px + var(--safe-b));max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .hdr{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding-top:6px}
 .hdr .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600}
-.hdr h1{font-family:"Playfair Display",Georgia,serif;font-size:28px;font-weight:600;color:var(--wine);line-height:1.15}
+.hdr h1{font-family:"Playfair Display",Georgia,serif;font-size:28px;font-weight:800;color:var(--ink);line-height:1.15}
 .back{display:inline-flex;align-items:center;gap:4px;font-size:16px;font-weight:600;text-decoration:none;min-height:44px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .card h2{font-size:16px;font-weight:700;margin-bottom:8px}
 .card.calc{background:var(--calc)}
-.hero{background:var(--wine);color:#fff;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
-.hero .lbl{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#F1DDC0}
+.hero{background:#212121;color:#fff;position:relative;overflow:hidden;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.hero .lbl{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#E8869F}
+.hero::after{content:"";position:absolute;right:-34px;top:-38px;width:120px;height:86px;background:var(--wine);border-radius:0 0 0 70% / 0 0 0 80%;opacity:.95;pointer-events:none}
+.hero>*{position:relative;z-index:1}
 .hero .big{font-family:"Playfair Display",Georgia,serif;font-size:40px;font-weight:600;font-variant-numeric:tabular-nums}
 .hero .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hero .two div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
@@ -120,8 +122,8 @@ details.card summary{font-weight:700;cursor:pointer;min-height:30px;display:flex
 .inline>*{flex:1}
 .empty{text-align:center;color:var(--mute);padding:20px 10px;font-size:15px}
 @media (prefers-color-scheme:dark){
-  :root{--bg:#1B1716;--card:#262120;--ink:#F1EAE2;--mute:#B5AAA0;--line:#3A3230;--calc:#2E2826;--wine:#C9707F;--gold:#D2A867;--green:#7CC08E;--red:#F08A8A;--orange:#F0B060}
-  .hero{background:#5A1826}
+  :root{--bg:#161616;--card:#232323;--ink:#F2F2F2;--mute:#B0B0B0;--line:#383838;--calc:#2E2E2E;--wine:#E8869F;--gold:#B0B0B0;--green:#7CC08E;--red:#F08A8A;--orange:#F0B060}
+  .hero{background:#2C2C2C}
   .round,.step,.qty,.mcell,.tbl td:first-child,nav.tabs{background:var(--card)}
   .seg{background:#332C2A}.seg .on{background:var(--card)}
   .alert{background:#3A2E1E;border-color:#5A4428}.alert.red{background:#3A2222;border-color:#5A3333}
@@ -134,3 +136,18 @@ details.card summary{font-weight:700;cursor:pointer;min-height:30px;display:flex
 .months.mini{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 .months.mini .mcell{padding:3px 2px;border-radius:8px;font-size:11px;font-weight:600;text-align:center;gap:0;font-variant-numeric:tabular-nums}
 .months.mini .mcell b{font-size:10px}
+
+/* logo Gusto Divino */
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{height:46px;width:auto}
+.wm{display:flex;flex-direction:column;line-height:1}
+.wm .gd{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:26px;color:var(--ink);letter-spacing:-.01em}
+.wm .gd span{color:var(--wine)}
+.wm .sub{font-size:9.5px;letter-spacing:.2em;color:#8A8A8A;font-weight:500;margin-top:4px;text-transform:uppercase}
+.logo-big .wm{align-items:center}
+.logo-big{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 0 8px;text-align:center}
+.logo-big img{height:120px;width:auto}
+.logo-big .gd{font-size:40px}
+.logo-big .sub{font-size:12px}
+@media (prefers-color-scheme:dark){.brand img,.logo-big img{background:#fff;border-radius:12px;padding:4px}}
+.hero>div:first-child .lbl+.lbl{color:#fff}

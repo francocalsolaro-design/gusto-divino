@@ -5,7 +5,7 @@
 
   // ---------- Benvenuto ----------
   A.route(/^#\/benvenuto$/, 'home', () => `
-    ${ui.hdr('Gusto Divino · Alessano', 'Benvenuto')}
+    ${ui.logoBig()}
     <div class="card stack">
       <p class="note" style="font-size:15px;color:var(--ink)">Per iniziare carica il tuo gestionale <b>GustoDivino.ods</b>: l'app importa prodotti, prezzi, carichi, vendite, registro di cassa, costi, fatture e impostazioni.</p>
       <label class="btn" for="odsfile">Importa il file .ods</label>
@@ -60,7 +60,8 @@
     if (neg) alerts.push(`<a class="alert red" href="#/magazzino"><span class="dot" style="background:var(--red)"></span><span style="flex:1">${neg} prodotti con giacenza negativa: controlla i dati</span>›</a>`);
     const cmpW = (sD && sP) ? { up: sD >= sP, testo: (sD >= sP ? '▲ +' : '▼ -') + Math.abs(Math.round((sD - sP) / Math.abs(sP) * 100)) + '% sulla settimana prima' } : null;
     return `
-      ${ui.hdr('Gusto Divino · Alessano', d.long(today).replace(/^\w/, (c) => c.toUpperCase()), A.ro() ? '' : `<a class="round" href="#/registro/${today}" aria-label="Registra la giornata" style="background:var(--wine);color:#fff;border:0">+</a>`)}
+      <div class="hdr" style="align-items:center">${ui.brand()}${A.ro() ? '' : `<a class="round" href="#/registro/${today}" aria-label="Registra la giornata" style="background:var(--wine);color:#fff;border:0">+</a>`}</div>
+      <div class="serif" style="font-size:22px;font-weight:700;margin-top:-4px">${esc(d.long(today).replace(/^\w/, (c) => c.toUpperCase()))}</div>
       ${A.ro() || A.db.meta && A.db.meta.importatoIl ? `<div class="card stack" style="padding:12px 14px"><span class="note" style="margin:0">${A.fileInfo() || 'Dati inseriti nell\'app'}</span>${A.refreshButton()}</div>` : ''}
       <a class="hero" href="#/registro/${today}" style="text-decoration:none">
         <div style="display:flex;justify-content:space-between"><span class="lbl">Totale di oggi</span><span class="lbl">${r.L ? f.int(r.L) + ' scontrini' : (registrata ? '' : 'da registrare')}</span></div>

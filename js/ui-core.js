@@ -78,6 +78,8 @@
 
   // ---------- componenti ----------
   App.ui.hdr = (kicker, title, right, back) => `${back ? `<a class="back" href="${back}">‹ Indietro</a>` : ''}<header class="hdr"><div><div class="k">${App.esc(kicker)}</div><h1>${App.esc(title)}</h1></div>${right || ''}</header>`;
+  App.ui.brand = () => `<div class="brand"><img src="icons/logo-mark.png" alt=""><div class="wm"><span class="gd">Gusto <span>Divino</span></span><span class="sub">Il tuo sommelier di fiducia</span></div></div>`;
+  App.ui.logoBig = () => `<div class="logo-big"><img src="icons/logo-mark.png" alt=""><div class="wm"><span class="gd">Gusto <span>Divino</span></span><span class="sub">Il tuo sommelier di fiducia</span></div></div>`;
   App.ui.row = (l, v, cls) => `<div class="row ${cls || ''}"><span>${App.esc(l)}</span><b>${v}</b></div>`;
   App.ui.yearChips = (base, y) => `<div class="chips">${App.anniDisponibili().map((a) => `<a class="chip ${a === y ? 'on' : ''}" href="${base}${base.includes('?') ? '&' : '?'}anno=${a}" data-anno="${a}">${a}</a>`).join('')}</div>`;
   App.ui.tbl = (head, rows, foot) => `<div class="tbl"><table><thead><tr>${head.map((h) => `<th>${App.esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => (typeof c === 'object' && c !== null ? `<td class="${c.cls || ''}">${c.v}</td>` : `<td>${c}</td>`)).join('')}</tr>`).join('')}${foot ? `<tr class="tot">${foot.map((c) => `<td>${c}</td>`).join('')}</tr>` : ''}</tbody></table></div>`;
